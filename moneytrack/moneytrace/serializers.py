@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Transaction, Category
+from rest_framework_api_key import admin
     
 class RequestTransactionSerializer(serializers.ModelSerializer):
     category = serializers.SlugRelatedField(
@@ -20,7 +21,7 @@ class ResponseTransactionSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Transaction
-        fields = ['amount', 'description', 'category', 'user', 'created_at', 'amount']
+        fields = ['amount', 'description', 'category', 'created_at', 'amount']
         
 class QueryParamGetTransactionSerializer(serializers.Serializer):
     dataRange = serializers.ChoiceField(choices=['today', 'weekly', 'monthly', 'all'], required=True)
@@ -30,3 +31,11 @@ class QueryParamGetTransactionSerializer(serializers.Serializer):
 class ResponseTransactionGroupSerializer(serializers.Serializer):
     category = serializers.CharField(source='category__name')
     total_amount = serializers.DecimalField(max_digits=12, decimal_places=2)
+    
+class RequestCategorySerializer(serializers.ModelSerializer):
+    name = serializers.CharField()
+    is_active = serializers.BooleanField(required=False, default=True)
+    
+    class Meta:
+        model= Category
+        fields= ['name', 'is_active']

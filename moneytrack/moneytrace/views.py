@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .core.permission import HasApiKeyWithPrefix
-from .serializers import  RequestTransactionSerializer, ResponseTransactionGroupSerializer, ResponseTransactionSerializer, QueryParamGetTransactionSerializer
+from .serializers import  RequestTransactionSerializer, ResponseTransactionGroupSerializer, ResponseTransactionSerializer, QueryParamGetTransactionSerializer, RequestCategorySerializer
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,6 @@ class TransactionView(APIView):
         logger.debug(f"Data params we received is {request.query_params.get('dataRange')} and {request.query_params.get('viewData')}")
         dataRange = serializer.validated_data.get('dataRange')
         viewData = serializer.validated_data.get('viewData')
-        rangeData = None
         dataResponse = None
         if dataRange is not None and dataRange != "":
             match (dataRange.lower()):
@@ -86,6 +85,23 @@ class CategoryView(APIView):
         for d in data:
             dataJson.append({'id': d[0], 'name': d[3]})
         return JsonResponse(dataJson, safe=False)
+    
+    def post(self,request):
+        try:
+            logger.debug(f"Data we received is {request.data}")
+            dataReq = request.data.copy()
+            newdata = RequestCategorySerializer(data=dataReq)
+            if newdata.is_valid():
+                newdata.save()
+                return JsonResponse({
+                    "status": "success",
+                    "message": "Category created successfully",
+                    "id": newdata.instance.id
+                }, status=201)
+            return Response(newdata.errors, status=400)
+        except Exception as e:
+            logger.exception(f"Data failed to save with error {e}")
+            return JsonResponse({"message": "Failed to save category"}, status=500)
         
 class Home(APIView):
     def get(self, request):

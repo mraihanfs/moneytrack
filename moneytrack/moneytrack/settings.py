@@ -30,6 +30,8 @@ SECRET_KEY = os.environ.get('SECRET_KEY_BE')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
+db_url = os.getenv("LOCAL_DATABASE_URL") if DEBUG else os.getenv("SUPABASE_DB_URL")
+
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '').split(',') if h.strip()]
 
 
@@ -94,14 +96,10 @@ WSGI_APPLICATION = "moneytrack.wsgi.application"
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
 DATABASES = {
-     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres.atekkvisjjlntzgnztyk',
-        'PASSWORD': os.environ.get('PASSWORD_SUPABASE_DB_URL'),
-        'HOST': 'aws-1-ap-northeast-2.pooler.supabase.com',
-        'PORT': '5432',
-    }
+     "default": dj_database_url.parse(
+        db_url,
+        conn_max_age=600,
+    )
 }
 
 

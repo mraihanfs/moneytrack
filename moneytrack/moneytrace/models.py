@@ -3,8 +3,6 @@ from django.db import models
 from django.utils import timezone
 from django.core.validators import MinValueValidator
 
-from .validation import validate_transaction_type, validate_is_number
-from moneytrack.core.constants import TransactionType
 from moneytrack.core.models import TimeStampedModel
 
 class Transaction(TimeStampedModel):
