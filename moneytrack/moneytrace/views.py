@@ -3,10 +3,6 @@ from datetime import timedelta
 from django.db.models.aggregates import Sum
 from django.http import HttpResponse, JsonResponse
 from .models import Category, Transaction
-from django.views.decorators.http import require_http_methods
-from django.views import View, generic
-from django.contrib.auth import authenticate,  logout, models
-from django.contrib.sessions.models import Session
 from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -16,26 +12,6 @@ from .serializers import  RequestTransactionSerializer, ResponseTransactionGroup
 logger = logging.getLogger(__name__)
 
 # Create your views here.
-
-
-
-def check_if_account_had_session(user):
-    unexpired_sessions = Session.objects.filter(
-        expire_date__gte=timezone.now())
-    for session in unexpired_sessions:
-        if str(user.pk) == session.get_decoded().get('_auth_user_id'):
-            return True
-    return False
-
-
-@require_http_methods(['GET'])
-class IndexView (generic.ListView):
-    context_object_name = 'latest_transasction'
-    model = Transaction
-
-    def get_queryset(self):
-        return Transaction.objects.order_by('transaction_date')[-5]
-
 class TransactionView(APIView):
     permission_classes = [HasApiKeyWithPrefix]
 
@@ -79,7 +55,7 @@ class TransactionView(APIView):
         if dataResponse != None and dataResponse != "":
             return JsonResponse(dataResponse, safe=False, status=200)
         logger.warning(f"Data with name {name} not found")
-        return JsonResponse({"message": "Data with this name: " + name + " is not found, Please use another token"}, status=404)
+        return JsonResponse({"message": "Data with is not found, Please use another token"}, status=404)
 
     def post(self, req):
         try:
@@ -97,8 +73,8 @@ class TransactionView(APIView):
                 }, status=201)
             return Response(serializer.errors, status=400)
         except Exception as e:
-            logger.error(f"Data failed to save with error {e}")
-            return HttpResponse(f"Data failed to save with error {e}", status=500)
+            logger.exception(f"Data failed to save with error {e}")
+            return JsonResponse({"message": "Failed to save transaction"}, status=500)
 
 
 class CategoryView(APIView):
@@ -112,10 +88,6 @@ class CategoryView(APIView):
         return JsonResponse(dataJson, safe=False)
         
 class Home(APIView):
-
     def get(self, request):
         content = {'message': 'Hello, World!'}
         return Response(content)
-    
-class MyTokenObtainPairView(TokenObtainPairView):
-    serializer_class = MyTokenObtainPairSerializer

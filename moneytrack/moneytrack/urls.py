@@ -16,20 +16,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from moneytrace import views
-from rest_framework_simplejwt import views as jwt_views
 
 app_name = 'moneytrace'
 urlpatterns = [
     path("admin/", admin.site.urls),
     path('', views.Home.as_view(), name='index'),
-    path('login', views.LoginView.as_view(), name='login'),
-    path('logout', views.LogoutView.as_view(), name='login'),
-    path('api/login/',
-         views.MyTokenObtainPairView.as_view(),
-         name ='token_obtain_pair'),
-    path('api/token/refresh/',
-         jwt_views.TokenRefreshView.as_view(),
-         name ='token_refresh'),
     path('api/category/', views.CategoryView.as_view(), name='category-list'),
     path('api/transaction/', views.TransactionView.as_view(), name='transaction-list'),
     # path('', include('app.urls')),
