@@ -11,9 +11,7 @@ from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .core.permission import HasApiKeyWithPrefix
-from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import MyTokenObtainPairSerializer, RequestTransactionSerializer, ResponseTransactionGroupSerializer, ResponseTransactionSerializer, QueryParamGetTransactionSerializer
-from rest_framework_simplejwt.tokens import RefreshToken
+from .serializers import  RequestTransactionSerializer, ResponseTransactionGroupSerializer, ResponseTransactionSerializer, QueryParamGetTransactionSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -37,44 +35,6 @@ class IndexView (generic.ListView):
 
     def get_queryset(self):
         return Transaction.objects.order_by('transaction_date')[-5]
-
-
-class LoginView(View):
-    def post(self, req):
-        username = req.POST.get('username')
-        password = req.POST.get('password')
-        user = authenticate(req, username=username, password=password)
-        if user is not None:
-            if check_if_account_had_session(user):
-                response = {
-                    "message": "User sedang login",
-                    "status": 403,
-                }
-                return JsonResponse(response, status=403)
-            refresh = RefreshToken.for_user(user)
-            response = {
-                "message": "Berhasil Login",
-                "status": 202,
-                'refresh': str(refresh),
-                'access': str(refresh.access_token),
-                'first_name': user.first_name
-            }
-            return JsonResponse(response, status=202)
-        else:
-            response = {
-                "message": "Username atau password tidak ditemukan",
-                "status": 403,
-            }
-            return JsonResponse(response, status=403)
-
-
-class LogoutView(View):
-    def get(self, req):
-        for session in Session.objects.filter(expire_date__gte=timezone.now()):
-            # Clear the contents of each session
-            session.delete()
-        return HttpResponse(logout(req))
-
 
 class TransactionView(APIView):
     permission_classes = [HasApiKeyWithPrefix]

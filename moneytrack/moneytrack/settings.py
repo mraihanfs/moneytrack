@@ -25,10 +25,10 @@ load_dotenv()
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-wofw*1$f)avj$v=63(qy*^$vp5rl+a+arns9y8t=%q$xxop!zz"
+SECRET_KEY = os.environ.get('SECRET_KEY_BE')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG')
 
 ALLOWED_HOSTS = ['*']
 
@@ -46,7 +46,6 @@ INSTALLED_APPS = [
     "corsheaders",
     'rest_framework',
     'rest_framework_api_key',
-    'rest_framework_simplejwt',
 ]
 
 MIDDLEWARE = [
